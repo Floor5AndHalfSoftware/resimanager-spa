@@ -127,12 +127,12 @@ const AmbitosPage = () => {
         <div className="card-body">
           <div className="row mb-3">
             <div className="col-md-4">
-              <FormSelect label="Conjunto" value={conjuntoId} onChange={setConjuntoId}
+              <FormSelect label="Conjunto" value={conjuntoId} onChange={(e) => setConjuntoId(e.target.value)}
                 options={conjuntos.map(c => ({ value: String(c.id), label: c.nombre }))}
                 placeholder="Seleccione un conjunto" />
             </div>
             <div className="col-md-4">
-              <FormSelect label="Zona / Torre" value={zonaId} onChange={setZonaId}
+              <FormSelect label="Zona / Torre" value={zonaId} onChange={(e) => setZonaId(e.target.value)}
                 options={zonas.map(z => ({ value: String(z.id), label: `${z.nombre} (${z.tipo})` }))}
                 placeholder="Seleccione una zona" disabled={!conjuntoId} />
             </div>
@@ -144,13 +144,13 @@ const AmbitosPage = () => {
                 <div className="row">
                   <div className="col-md-5">
                     <FormSelect label="Administrador" value={form.personaId}
-                      onChange={(v) => setForm(prev => ({ ...prev, personaId: v }))}
+                      onChange={(e) => setForm(prev => ({ ...prev, personaId: e.target.value }))}
                       options={usuarios.map(u => ({ value: String(u.id), label: `${u.nombre} ${u.apellido || ''} (${u.documento || u.id})` }))}
                       placeholder="Seleccione una persona" />
                   </div>
                   <div className="col-md-4">
                     <FormSelect label="Perfil" value={form.perfilId}
-                      onChange={(v) => setForm(prev => ({ ...prev, perfilId: v }))}
+                      onChange={(e) => setForm(prev => ({ ...prev, perfilId: e.target.value }))}
                       options={perfiles.map(p => ({ value: String(p.id), label: p.nombre }))}
                       placeholder="Seleccione un perfil" />
                   </div>

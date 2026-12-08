@@ -182,7 +182,7 @@ const PropiedadFormPage = () => {
                 <FormSelect
                   label="Conjunto"
                   value={formData.conjId}
-                  onChange={(v) => handleChange('conjId', v)}
+                  onChange={(e) => handleChange('conjId', e.target.value)}
                   options={conjuntos.map(c => ({ value: c.id?.toString() || c.id, label: c.nombre || c.conjNombre }))}
                   placeholder="Seleccione un conjunto"
                   error={errors.conjId}
@@ -192,7 +192,7 @@ const PropiedadFormPage = () => {
                 <FormSelect
                   label="Zona / Torre"
                   value={formData.zonaId}
-                  onChange={(v) => handleChange('zonaId', v)}
+                  onChange={(e) => handleChange('zonaId', e.target.value)}
                   options={zonas.map(z => ({
                     value: z.id.toString(),
                     label: `${z.nombre} (${z.tipo})`
@@ -204,7 +204,7 @@ const PropiedadFormPage = () => {
                 <FormSelect
                   label="Tipo de unidad"
                   value={formData.tipoUnidad}
-                  onChange={(v) => handleChange('tipoUnidad', v)}
+                  onChange={(e) => handleChange('tipoUnidad', e.target.value)}
                   options={TIPOS_UNIDAD}
                   error={errors.tipoUnidad}
                   required
@@ -212,7 +212,7 @@ const PropiedadFormPage = () => {
                 <FormSelect
                   label="Clase de Propiedad"
                   value={formData.cdpId}
-                  onChange={(v) => handleChange('cdpId', v)}
+                  onChange={(e) => handleChange('cdpId', e.target.value)}
                   options={clases.map(c => ({ value: c.id?.toString(), label: c.nombre }))}
                   placeholder="Seleccione una clase"
                   error={errors.cdpId}
@@ -221,7 +221,7 @@ const PropiedadFormPage = () => {
                 <FormInput
                   label="Número"
                   value={formData.numero}
-                  onChange={(v) => handleChange('numero', v)}
+                  onChange={(e) => handleChange('numero', e.target.value)}
                   placeholder="Ej: Apto 101, Casa 5, Puesto 12"
                   error={errors.numero}
                   required
@@ -231,7 +231,7 @@ const PropiedadFormPage = () => {
                   type="number"
                   step="0.01"
                   value={formData.areaM2}
-                  onChange={(v) => handleChange('areaM2', v)}
+                  onChange={(e) => handleChange('areaM2', e.target.value)}
                   error={errors.areaM2}
                   required
                 />
@@ -241,7 +241,7 @@ const PropiedadFormPage = () => {
                       label="Habitaciones"
                       type="number"
                       value={formData.habitaciones}
-                      onChange={(v) => handleChange('habitaciones', v)}
+                      onChange={(e) => handleChange('habitaciones', e.target.value)}
                       error={errors.habitaciones}
                       required
                     />
@@ -249,7 +249,7 @@ const PropiedadFormPage = () => {
                       label="Piso"
                       type="number"
                       value={formData.piso}
-                      onChange={(v) => handleChange('piso', v)}
+                      onChange={(e) => handleChange('piso', e.target.value)}
                       error={errors.piso}
                       required
                     />
@@ -260,7 +260,7 @@ const PropiedadFormPage = () => {
                   type="number"
                   step="0.00000001"
                   value={formData.coefParticipacion}
-                  onChange={(v) => handleChange('coefParticipacion', v)}
+                  onChange={(e) => handleChange('coefParticipacion', e.target.value)}
                   error={errors.coefParticipacion}
                   required
                 />
@@ -268,7 +268,7 @@ const PropiedadFormPage = () => {
                   <FormSelect
                     label="Estatus"
                     value={formData.estatus}
-                    onChange={(v) => handleChange('estatus', v)}
+                    onChange={(e) => handleChange('estatus', e.target.value)}
                     options={[
                       { value: 'A', label: 'Activo' },
                       { value: 'I', label: 'Inactivo' }

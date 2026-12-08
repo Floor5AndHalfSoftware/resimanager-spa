@@ -95,12 +95,12 @@ const TarifasPage = () => {
         <div className="card-body">
           <div className="row mb-3">
             <div className="col-md-5">
-              <FormSelect label="Conjunto" value={conjuntoId} onChange={setConjuntoId}
+              <FormSelect label="Conjunto" value={conjuntoId} onChange={(e) => setConjuntoId(e.target.value)}
                 options={conjuntos.map(c => ({ value: String(c.id), label: c.nombre }))}
                 placeholder="Seleccione un conjunto" />
             </div>
             <div className="col-md-5">
-              <FormSelect label="Ámbito" value={zonaId} onChange={setZonaId}
+              <FormSelect label="Ámbito" value={zonaId} onChange={(e) => setZonaId(e.target.value)}
                 options={[{ value: '', label: 'Conjunto completo' },
                   ...zonas.map(z => ({ value: String(z.id), label: `${z.nombre} (${z.tipo})` }))]}
                 placeholder="Conjunto completo" disabled={!conjuntoId} />
@@ -112,24 +112,24 @@ const TarifasPage = () => {
               <div className="row">
                 <div className="col-md-2">
                   <FormSelect label="Moneda" value={form.monedaId}
-                    onChange={(v) => handleChange('monedaId', v)}
+                    onChange={(e) => handleChange('monedaId', e.target.value)}
                     options={monedas.map(m => ({ value: String(m.id), label: m.codIso }))} />
                 </div>
                 <div className="col-md-2">
                   <FormInput label="Cuota base" type="number" step="0.01" value={form.cuotaBase}
-                    onChange={(v) => handleChange('cuotaBase', v)} />
+                    onChange={(e) => handleChange('cuotaBase', e.target.value)} />
                 </div>
                 <div className="col-md-2">
                   <FormInput label="Factor área" type="number" step="0.000001" value={form.factorArea}
-                    onChange={(v) => handleChange('factorArea', v)} />
+                    onChange={(e) => handleChange('factorArea', e.target.value)} />
                 </div>
                 <div className="col-md-2">
                   <FormInput label="Factor hab." type="number" step="0.000001" value={form.factorHabitacion}
-                    onChange={(v) => handleChange('factorHabitacion', v)} />
+                    onChange={(e) => handleChange('factorHabitacion', e.target.value)} />
                 </div>
                 <div className="col-md-2">
                   <FormInput label="Plataforma" type="number" step="0.01" value={form.tarifaPlataforma}
-                    onChange={(v) => handleChange('tarifaPlataforma', v)} />
+                    onChange={(e) => handleChange('tarifaPlataforma', e.target.value)} />
                 </div>
                 <div className="col-md-2 d-flex align-items-end">
                   <button type="submit" className="btn btn-primary btn-block">Guardar</button>
@@ -138,11 +138,11 @@ const TarifasPage = () => {
               <div className="row mt-2">
                 <div className="col-md-3">
                   <FormInput label="Vigencia desde" type="date" value={form.vigenciaDesde}
-                    onChange={(v) => handleChange('vigenciaDesde', v)} />
+                    onChange={(e) => handleChange('vigenciaDesde', e.target.value)} />
                 </div>
                 <div className="col-md-3">
                   <FormInput label="Vigencia hasta" type="date" value={form.vigenciaHasta}
-                    onChange={(v) => handleChange('vigenciaHasta', v)} />
+                    onChange={(e) => handleChange('vigenciaHasta', e.target.value)} />
                 </div>
               </div>
             </form>

@@ -55,12 +55,12 @@ const FacturacionPanelPage = () => {
         <div className="card-body">
           <div className="row mb-3">
             <div className="col-md-4">
-              <FormSelect label="Conjunto" value={conjuntoId} onChange={setConjuntoId}
+              <FormSelect label="Conjunto" value={conjuntoId} onChange={(e) => setConjuntoId(e.target.value)}
                 options={conjuntos.map(c => ({ value: String(c.id), label: c.nombre }))}
                 placeholder="Seleccione un conjunto" />
             </div>
             <div className="col-md-3">
-              <FormInput label="Período (YYYY-MM)" value={periodo} onChange={setPeriodo} />
+              <FormInput label="Período (YYYY-MM)" value={periodo} onChange={(e) => setPeriodo(e.target.value)} />
             </div>
             <div className="col-md-3 d-flex align-items-end">
               <button className="btn btn-primary mr-2" onClick={loadResumen} disabled={!conjuntoId || loading}>

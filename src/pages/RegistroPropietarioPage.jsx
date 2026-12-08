@@ -105,31 +105,31 @@ const RegistroPropietarioPage = ({ asistido = false }) => {
           <form onSubmit={handleSubmit}>
             <div className="card-body">
               <FormSelect label="Conjunto" value={form.conjuntoId}
-                onChange={(v) => handleChange('conjuntoId', v)}
+                onChange={(e) => handleChange('conjuntoId', e.target.value)}
                 options={conjuntos.map(c => ({ value: String(c.id), label: c.nombre }))}
                 placeholder="Seleccione un conjunto" error={errors.conjuntoId} required />
               <FormSelect label="Unidad" value={form.propiedadId}
-                onChange={(v) => handleChange('propiedadId', v)}
+                onChange={(e) => handleChange('propiedadId', e.target.value)}
                 options={propiedades.map(p => ({ value: String(p.ppid), label: `${p.ppNumero} (${p.tipoUnidad || 'unidad'})` }))}
                 placeholder={propiedades.length ? 'Seleccione una unidad' : 'Sin unidades disponibles'}
                 error={errors.propiedadId} required />
               <FormInput label="Documento" value={form.documento}
-                onChange={(v) => handleChange('documento', v)} error={errors.documento} required />
+                onChange={(e) => handleChange('documento', e.target.value)} error={errors.documento} required />
               <FormInput label="Nombre" value={form.nombre}
-                onChange={(v) => handleChange('nombre', v)} error={errors.nombre} required />
+                onChange={(e) => handleChange('nombre', e.target.value)} error={errors.nombre} required />
               <FormInput label="Apellido" value={form.apellido}
-                onChange={(v) => handleChange('apellido', v)} error={errors.apellido} required />
+                onChange={(e) => handleChange('apellido', e.target.value)} error={errors.apellido} required />
               <FormInput label="Teléfono" value={form.telefono}
-                onChange={(v) => handleChange('telefono', v)} error={errors.telefono} required />
+                onChange={(e) => handleChange('telefono', e.target.value)} error={errors.telefono} required />
               <FormInput label="Email" type="email" value={form.email}
-                onChange={(v) => handleChange('email', v)} error={errors.email} required />
+                onChange={(e) => handleChange('email', e.target.value)} error={errors.email} required />
               <FormInput label="Usuario" value={form.usuario}
-                onChange={(v) => handleChange('usuario', v)} error={errors.usuario} required />
+                onChange={(e) => handleChange('usuario', e.target.value)} error={errors.usuario} required />
               <FormInput label="Contraseña" type="password" value={form.clave}
-                onChange={(v) => handleChange('clave', v)} error={errors.clave} required />
+                onChange={(e) => handleChange('clave', e.target.value)} error={errors.clave} required />
               <FormInput label="Porcentaje de propiedad" type="number" step="0.01"
                 value={form.porcentaje}
-                onChange={(v) => handleChange('porcentaje', v)} />
+                onChange={(e) => handleChange('porcentaje', e.target.value)} />
             </div>
             <div className="card-footer">
               <button type="submit" className="btn btn-primary" disabled={submitting}>

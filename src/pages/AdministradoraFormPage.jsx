@@ -120,7 +120,7 @@ const AdministradoraFormPage = () => {
                 <FormInput
                   label="Documento"
                   value={formData.documento}
-                  onChange={(v) => handleChange('documento', v)}
+                  onChange={(e) => handleChange('documento', e.target.value)}
                   placeholder="RIF o documento de identidad"
                   error={errors.documento}
                   required
@@ -128,7 +128,7 @@ const AdministradoraFormPage = () => {
                 <FormInput
                   label="Nombre"
                   value={formData.nombre}
-                  onChange={(v) => handleChange('nombre', v)}
+                  onChange={(e) => handleChange('nombre', e.target.value)}
                   placeholder="Nombre de la administradora"
                   error={errors.nombre}
                   required
@@ -136,7 +136,7 @@ const AdministradoraFormPage = () => {
                 <FormInput
                   label="Teléfono"
                   value={formData.telefono}
-                  onChange={(v) => handleChange('telefono', v)}
+                  onChange={(e) => handleChange('telefono', e.target.value)}
                   placeholder="Teléfono de contacto"
                   error={errors.telefono}
                   required
@@ -145,7 +145,7 @@ const AdministradoraFormPage = () => {
                   label="Email"
                   type="email"
                   value={formData.email}
-                  onChange={(v) => handleChange('email', v)}
+                  onChange={(e) => handleChange('email', e.target.value)}
                   placeholder="Correo electrónico"
                   error={errors.email}
                   required
@@ -154,7 +154,7 @@ const AdministradoraFormPage = () => {
                   <FormSelect
                     label="Estatus"
                     value={formData.estatus}
-                    onChange={(v) => handleChange('estatus', v)}
+                    onChange={(e) => handleChange('estatus', e.target.value)}
                     options={[
                       { value: 'A', label: 'Activo' },
                       { value: 'I', label: 'Inactivo' }

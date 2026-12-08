@@ -15,5 +15,11 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       host: true,
     },
+    preview: {
+      host: true,
+      port: parseInt(env.VITE_PORT || '4173'),
+      strictPort: false,
+      allowedHosts: true,
+    },
   };
 });

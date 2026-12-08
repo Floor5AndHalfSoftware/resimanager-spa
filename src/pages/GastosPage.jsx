@@ -121,11 +121,11 @@ const GastosPage = () => {
         <div className="card-body">
           <div className="row mb-3">
             <div className="col-md-5">
-              <FormSelect label="Conjunto" value={conjuntoId} onChange={setConjuntoId}
+              <FormSelect label="Conjunto" value={conjuntoId} onChange={(e) => setConjuntoId(e.target.value)}
                 options={conjuntos.map(c => ({ value: String(c.id), label: c.nombre }))} placeholder="Seleccione un conjunto" />
             </div>
             <div className="col-md-5">
-              <FormSelect label="Zona (opcional)" value={zonaId} onChange={setZonaId}
+              <FormSelect label="Zona (opcional)" value={zonaId} onChange={(e) => setZonaId(e.target.value)}
                 options={[{ value: '', label: 'Todas' }, ...zonas.map(z => ({ value: String(z.id), label: z.nombre }))]}
                 placeholder="Todas" disabled={!conjuntoId} />
             </div>
@@ -136,20 +136,20 @@ const GastosPage = () => {
               <div className="row">
                 <div className="col-md-4">
                   <FormInput label="Descripción" value={form.descripcion}
-                    onChange={(v) => setForm(p => ({ ...p, descripcion: v }))} />
+                    onChange={(e) => setForm(p => ({ ...p, descripcion: e.target.value }))} />
                 </div>
                 <div className="col-md-2">
                   <FormInput label="Monto total" type="number" step="0.01" value={form.montoTotal}
-                    onChange={(v) => setForm(p => ({ ...p, montoTotal: v }))} />
+                    onChange={(e) => setForm(p => ({ ...p, montoTotal: e.target.value }))} />
                 </div>
                 <div className="col-md-2">
                   <FormSelect label="Moneda" value={form.monedaId}
-                    onChange={(v) => setForm(p => ({ ...p, monedaId: v }))}
+                    onChange={(e) => setForm(p => ({ ...p, monedaId: e.target.value }))}
                     options={monedas.map(m => ({ value: String(m.id), label: m.codIso }))} />
                 </div>
                 <div className="col-md-2">
                   <FormInput label="Fecha" type="date" value={form.fecha}
-                    onChange={(v) => setForm(p => ({ ...p, fecha: v }))} />
+                    onChange={(e) => setForm(p => ({ ...p, fecha: e.target.value }))} />
                 </div>
                 <div className="col-md-2 d-flex align-items-end">
                   <button type="submit" className="btn btn-primary btn-block">Crear</button>

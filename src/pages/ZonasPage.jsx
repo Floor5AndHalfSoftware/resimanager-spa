@@ -155,7 +155,7 @@ const ZonasPage = () => {
               <FormSelect
                 label="Conjunto"
                 value={conjuntoId}
-                onChange={setConjuntoId}
+                onChange={(e) => setConjuntoId(e.target.value)}
                 options={conjuntos.map(c => ({ value: String(c.id), label: c.nombre }))}
                 placeholder="Seleccione un conjunto"
                 error={errors.conjunto}
@@ -171,7 +171,7 @@ const ZonasPage = () => {
                     <FormSelect
                       label="Tipo"
                       value={form.tipo}
-                      onChange={(v) => handleChange('tipo', v)}
+                      onChange={(e) => handleChange('tipo', e.target.value)}
                       options={TIPOS}
                     />
                   </div>
@@ -179,7 +179,7 @@ const ZonasPage = () => {
                     <FormInput
                       label="Nombre"
                       value={form.nombre}
-                      onChange={(v) => handleChange('nombre', v)}
+                      onChange={(e) => handleChange('nombre', e.target.value)}
                       placeholder="Ej: Torre A"
                       error={errors.nombre}
                     />
@@ -191,7 +191,7 @@ const ZonasPage = () => {
                           label="Pisos"
                           type="number"
                           value={form.pisos}
-                          onChange={(v) => handleChange('pisos', v)}
+                          onChange={(e) => handleChange('pisos', e.target.value)}
                           error={errors.pisos}
                         />
                       </div>
@@ -200,7 +200,7 @@ const ZonasPage = () => {
                           label="Unidades/piso"
                           type="number"
                           value={form.unidadesPorPiso}
-                          onChange={(v) => handleChange('unidadesPorPiso', v)}
+                          onChange={(e) => handleChange('unidadesPorPiso', e.target.value)}
                           error={errors.unidadesPorPiso}
                         />
                       </div>

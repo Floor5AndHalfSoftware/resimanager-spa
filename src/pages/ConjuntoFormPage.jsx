@@ -135,7 +135,7 @@ const ConjuntoFormPage = () => {
                 <FormInput
                   label="Documento"
                   value={formData.documento}
-                  onChange={(v) => handleChange('documento', v)}
+                  onChange={(e) => handleChange('documento', e.target.value)}
                   placeholder="RIF o documento de identidad"
                   error={errors.documento}
                   required
@@ -143,7 +143,7 @@ const ConjuntoFormPage = () => {
                 <FormInput
                   label="Nombre"
                   value={formData.nombre}
-                  onChange={(v) => handleChange('nombre', v)}
+                  onChange={(e) => handleChange('nombre', e.target.value)}
                   placeholder="Nombre del conjunto residencial"
                   error={errors.nombre}
                   required
@@ -151,7 +151,7 @@ const ConjuntoFormPage = () => {
                 <FormInput
                   label="Teléfono"
                   value={formData.telefono}
-                  onChange={(v) => handleChange('telefono', v)}
+                  onChange={(e) => handleChange('telefono', e.target.value)}
                   placeholder="Teléfono de contacto"
                   error={errors.telefono}
                   required
@@ -160,7 +160,7 @@ const ConjuntoFormPage = () => {
                   label="Email"
                   type="email"
                   value={formData.email}
-                  onChange={(v) => handleChange('email', v)}
+                  onChange={(e) => handleChange('email', e.target.value)}
                   placeholder="Correo electrónico"
                   error={errors.email}
                   required
@@ -168,7 +168,7 @@ const ConjuntoFormPage = () => {
                 <FormSelect
                   label="Persona Contacto"
                   value={formData.persContactoId}
-                  onChange={(v) => handleChange('persContactoId', v)}
+                  onChange={(e) => handleChange('persContactoId', e.target.value)}
                   options={personas.map(p => ({ value: p.id?.toString(), label: `${p.nombre} ${p.apellido || ''} - ${p.documento || ''}` }))}
                   placeholder="Seleccione una persona"
                   error={errors.persContactoId}
@@ -178,7 +178,7 @@ const ConjuntoFormPage = () => {
                   <FormSelect
                     label="Estatus"
                     value={formData.estatus}
-                    onChange={(v) => handleChange('estatus', v)}
+                    onChange={(e) => handleChange('estatus', e.target.value)}
                     options={[
                       { value: 'A', label: 'Activo' },
                       { value: 'I', label: 'Inactivo' }
