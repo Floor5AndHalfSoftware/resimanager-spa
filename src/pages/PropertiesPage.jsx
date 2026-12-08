@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import PageLayout from '../components/common/PageLayout';
 import DataTable from '../components/common/DataTable';
 import { getPropietarios, deletePropietario } from '../services/api';
 import { showToast } from '../components/common/Toast';
 
 const PropertiesPage = () => {
+    const navigate = useNavigate();
     const [propietarios, setPropietarios] = useState([]);
     const [loading, setLoading] = useState(true);
     const [pagination, setPagination] = useState({ page: 1, limit: 50, total: 0, totalPages: 0 });
@@ -31,10 +33,10 @@ const PropertiesPage = () => {
 
     const handleSearch = () => fetchPropietarios(1);
 
-    const handleDelete = async (conjId, perId) => {
+    const handleDelete = async (id) => {
         if (!window.confirm('¿Inactivar este propietario?')) return;
         try {
-            await deletePropietario(conjId, perId);
+            await deletePropietario(id);
             showToast('Propietario inactivado correctamente', 'success');
             fetchPropietarios(pagination.page);
         } catch (err) {
@@ -67,7 +69,7 @@ const PropertiesPage = () => {
                 <i className="fas fa-eye"></i>
             </button>
             <button className="btn btn-sm btn-danger" title="Inactivar"
-                onClick={() => handleDelete(row.conjId, row.perId)}>
+                onClick={() => handleDelete(row.id)}>
                 <i className="fas fa-trash"></i>
             </button>
         </>
@@ -81,6 +83,10 @@ const PropertiesPage = () => {
                         <div className="card-header">
                             <h3 className="card-title">Lista de Propietarios</h3>
                             <div className="card-tools">
+                                <button className="btn btn-primary btn-sm mr-2"
+                                    onClick={() => navigate('/dashboard/propietarios/asistido')}>
+                                    <i className="fas fa-user-plus mr-1"></i> Registro asistido
+                                </button>
                                 <div className="input-group input-group-sm" style={{ width: 300 }}>
                                     <input type="text" className="form-control float-right"
                                         placeholder="Buscar por persona..."

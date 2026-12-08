@@ -762,8 +762,8 @@ export const getPropietarios = async (params = {}) => {
  * @param {number} perId - Persona ID
  * @returns {Promise} Propietario details
  */
-export const getPropietarioById = async (conjId, perId) => {
-    const response = await apiFetch(`${BASE_URL}/propietarios/${conjId}/${perId}`, {
+export const getPropietarioById = async (id) => {
+    const response = await apiFetch(`${BASE_URL}/propietarios/${id}`, {
         method: 'GET',
         headers: getHeaders(),
         credentials: 'include'
@@ -795,8 +795,8 @@ export const createPropietario = async (data) => {
  * @param {object} data - { propiedadId, fechaDesde, fechaHasta, estatus }
  * @returns {Promise} Updated propietario
  */
-export const updatePropietario = async (conjId, perId, data) => {
-    const response = await apiFetch(`${BASE_URL}/propietarios/${conjId}/${perId}`, {
+export const updatePropietario = async (id, data) => {
+    const response = await apiFetch(`${BASE_URL}/propietarios/${id}`, {
         method: 'PUT',
         headers: getHeaders(),
         credentials: 'include',
@@ -812,13 +812,29 @@ export const updatePropietario = async (conjId, perId, data) => {
  * @param {number} perId - Persona ID
  * @returns {Promise} Result message
  */
-export const deletePropietario = async (conjId, perId) => {
-    const response = await apiFetch(`${BASE_URL}/propietarios/${conjId}/${perId}`, {
+export const deletePropietario = async (id) => {
+    const response = await apiFetch(`${BASE_URL}/propietarios/${id}`, {
         method: 'DELETE',
         headers: getHeaders(),
         credentials: 'include'
     });
 
+    return handleResponse(response);
+};
+
+export const registrarPropietario = async (data) => {
+    const response = await apiFetch(`${BASE_URL}/registro`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include',
+        body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+};
+
+export const registrarPropietarioAsistido = async (data) => {
+    const response = await apiFetch(`${BASE_URL}/registro/asistido`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include',
+        body: JSON.stringify(data)
+    });
     return handleResponse(response);
 };
 
@@ -886,6 +902,210 @@ export const deletePropiedad = async (id) => {
         method: 'DELETE',
         headers: getHeaders(),
         credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+// ==================== ZONAS (ESTRUCTURA) ====================
+
+export const getZonas = async (conjuntoId) => {
+    const response = await apiFetch(`${BASE_URL}/zonas?conjuntoId=${conjuntoId}`, {
+        method: 'GET',
+        headers: getHeaders(),
+        credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const getZonaById = async (id) => {
+    const response = await apiFetch(`${BASE_URL}/zonas/${id}`, {
+        method: 'GET',
+        headers: getHeaders(),
+        credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const createZona = async (data) => {
+    const response = await apiFetch(`${BASE_URL}/zonas`, {
+        method: 'POST',
+        headers: getHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+};
+
+export const updateZona = async (id, data) => {
+    const response = await apiFetch(`${BASE_URL}/zonas/${id}`, {
+        method: 'PUT',
+        headers: getHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+};
+
+export const deleteZona = async (id) => {
+    const response = await apiFetch(`${BASE_URL}/zonas/${id}`, {
+        method: 'DELETE',
+        headers: getHeaders(),
+        credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+// ==================== AMBITOS (ADMINISTRADORES POR ZONA) ====================
+
+export const getAmbitosPorZona = async (zonaId) => {
+    const response = await apiFetch(`${BASE_URL}/ambitos/zonas/${zonaId}`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const getAmbitosPorPersona = async (personaId) => {
+    const response = await apiFetch(`${BASE_URL}/ambitos/personas/${personaId}`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const createAmbito = async (data) => {
+    const response = await apiFetch(`${BASE_URL}/ambitos`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include',
+        body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+};
+
+export const deleteAmbito = async (id) => {
+    const response = await apiFetch(`${BASE_URL}/ambitos/${id}`, {
+        method: 'DELETE', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+// ==================== MONEDAS / TARIFAS / FACTURAS ====================
+
+export const getMonedas = async () => {
+    const response = await apiFetch(`${BASE_URL}/catalogos/monedas`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const getTarifas = async (conjuntoId, zonaId) => {
+    const q = new URLSearchParams({ conjuntoId });
+    if (zonaId) q.append('zonaId', zonaId);
+    const response = await apiFetch(`${BASE_URL}/tarifas?${q.toString()}`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const createTarifa = async (data) => {
+    const response = await apiFetch(`${BASE_URL}/tarifas`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include',
+        body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+};
+
+export const getFacturas = async (conjuntoId, periodo) => {
+    const q = new URLSearchParams({ conjuntoId });
+    if (periodo) q.append('periodo', periodo);
+    const response = await apiFetch(`${BASE_URL}/facturas?${q.toString()}`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const getMisFacturas = async () => {
+    const response = await apiFetch(`${BASE_URL}/facturas/mias`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const getFacturaById = async (id) => {
+    const response = await apiFetch(`${BASE_URL}/facturas/${id}`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const generarFacturas = async (data) => {
+    const response = await apiFetch(`${BASE_URL}/facturas/generar`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include',
+        body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+};
+
+// ==================== GASTOS EXTRAS ====================
+
+export const getGastos = async (conjuntoId, zonaId) => {
+    const q = new URLSearchParams({ conjuntoId });
+    if (zonaId) q.append('zonaId', zonaId);
+    const response = await apiFetch(`${BASE_URL}/gastos?${q.toString()}`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const getGastoById = async (id) => {
+    const response = await apiFetch(`${BASE_URL}/gastos/${id}`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const createGasto = async (data) => {
+    const response = await apiFetch(`${BASE_URL}/gastos`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include',
+        body: JSON.stringify(data)
+    });
+    return handleResponse(response);
+};
+
+export const subirAdjuntoGasto = async (id, tipo, file) => {
+    const fd = new FormData();
+    fd.append('tipo', tipo);
+    fd.append('file', file);
+    const response = await apiFetch(`${BASE_URL}/gastos/${id}/adjuntos`, {
+        method: 'POST', credentials: 'include', body: fd
+    });
+    return handleResponse(response);
+};
+
+export const aprobarGasto = async (id) => {
+    const response = await apiFetch(`${BASE_URL}/gastos/${id}/aprobar`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const aplicarGasto = async (id, periodo) => {
+    const response = await apiFetch(`${BASE_URL}/gastos/${id}/aplicar`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include',
+        body: JSON.stringify({ periodo })
+    });
+    return handleResponse(response);
+};
+
+export const anularGasto = async (id, motivo) => {
+    const response = await apiFetch(`${BASE_URL}/gastos/${id}/anular`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include',
+        body: JSON.stringify({ motivo })
+    });
+    return handleResponse(response);
+};
+
+export const getFacturacionResumen = async (conjuntoId, periodo) => {
+    const q = new URLSearchParams({ conjuntoId, periodo });
+    const response = await apiFetch(`${BASE_URL}/dashboard/facturacion?${q.toString()}`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
     });
     return handleResponse(response);
 };
@@ -1036,6 +1256,19 @@ export default {
     createPropietario,
     updatePropietario,
     deletePropietario,
+    registrarPropietario,
+    registrarPropietarioAsistido,
+    // Zonas / estructura
+    getZonas,
+    getZonaById,
+    createZona,
+    updateZona,
+    deleteZona,
+    // Ambitos
+    getAmbitosPorZona,
+    getAmbitosPorPersona,
+    createAmbito,
+    deleteAmbito,
     // Propiedades
     getClasesPropiedad,
     getPropiedades,
@@ -1043,6 +1276,23 @@ export default {
     createPropiedad,
     updatePropiedad,
     deletePropiedad,
+    // Gastos
+    getGastos,
+    getGastoById,
+    createGasto,
+    subirAdjuntoGasto,
+    aprobarGasto,
+    aplicarGasto,
+    anularGasto,
+    // Facturación
+    getMonedas,
+    getTarifas,
+    createTarifa,
+    getFacturas,
+    getFacturaById,
+    getMisFacturas,
+    generarFacturas,
+    getFacturacionResumen,
     // Dashboard
     getDashboardStats,
     // Recuperación de contraseña

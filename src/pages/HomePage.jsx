@@ -109,6 +109,63 @@ const HomePage = () => {
                             <div className="card">
                                 <div className="card-header border-0">
                                     <h3 className="card-title">
+                                        <i className="fas fa-th-large mr-1"></i>
+                                        Accesos rápidos
+                                    </h3>
+                                </div>
+                                <div className="card-body">
+                                    <div className="row">
+                                        <div className="col-md-3 mb-2">
+                                            <Link to="/dashboard/zonas" className="btn btn-outline-primary btn-block">
+                                                <i className="fas fa-sitemap mr-1"></i> Estructura
+                                            </Link>
+                                        </div>
+                                        <div className="col-md-3 mb-2">
+                                            <Link to="/dashboard/tarifas" className="btn btn-outline-info btn-block">
+                                                <i className="fas fa-money-bill-wave mr-1"></i> Tarifas
+                                            </Link>
+                                        </div>
+                                        <div className="col-md-3 mb-2">
+                                            <Link to="/dashboard/gastos" className="btn btn-outline-warning btn-block">
+                                                <i className="fas fa-tools mr-1"></i> Gastos extras
+                                            </Link>
+                                        </div>
+                                        <div className="col-md-3 mb-2">
+                                            <Link to="/dashboard/facturas" className="btn btn-outline-success btn-block">
+                                                <i className="fas fa-file-invoice-dollar mr-1"></i> Facturas
+                                            </Link>
+                                        </div>
+                                        <div className="col-md-3 mb-2">
+                                            <Link to="/dashboard/panel-facturacion" className="btn btn-outline-secondary btn-block">
+                                                <i className="fas fa-chart-pie mr-1"></i> Panel de facturación
+                                            </Link>
+                                        </div>
+                                        <div className="col-md-3 mb-2">
+                                            <Link to="/dashboard/ambitos" className="btn btn-outline-dark btn-block">
+                                                <i className="fas fa-user-tie mr-1"></i> Ámbitos
+                                            </Link>
+                                        </div>
+                                        <div className="col-md-3 mb-2">
+                                            <Link to="/dashboard/propietarios/asistido" className="btn btn-outline-primary btn-block">
+                                                <i className="fas fa-user-plus mr-1"></i> Registro asistido
+                                            </Link>
+                                        </div>
+                                        <div className="col-md-3 mb-2">
+                                            <Link to="/dashboard/facturas/mias" className="btn btn-outline-info btn-block">
+                                                <i className="fas fa-receipt mr-1"></i> Mis facturas
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="row">
+                        <div className="col-lg-12">
+                            <div className="card">
+                                <div className="card-header border-0">
+                                    <h3 className="card-title">
                                         <i className="fas fa-home mr-1"></i>
                                         Bienvenido a ResiManager
                                     </h3>

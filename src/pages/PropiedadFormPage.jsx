@@ -3,8 +3,15 @@ import { useNavigate, useParams } from 'react-router-dom';
 import PageLayout from '../components/common/PageLayout';
 import FormInput from '../components/forms/FormInput';
 import FormSelect from '../components/forms/FormSelect';
-import { getPropiedadById, createPropiedad, updatePropiedad, getConjuntos, getClasesPropiedad } from '../services/api';
+import { getPropiedadById, createPropiedad, updatePropiedad, getConjuntos,
+  getClasesPropiedad, getZonas } from '../services/api';
 import { showToast } from '../components/common/Toast';
+
+const TIPOS_UNIDAD = [
+  { value: 'APARTAMENTO', label: 'Apartamento' },
+  { value: 'CASA', label: 'Casa' },
+  { value: 'PUESTO', label: 'Puesto de estacionamiento' },
+];
 
 const PropiedadFormPage = () => {
   const navigate = useNavigate();
@@ -15,11 +22,16 @@ const PropiedadFormPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [conjuntos, setConjuntos] = useState([]);
   const [clases, setClases] = useState([]);
+  const [zonas, setZonas] = useState([]);
   const [formData, setFormData] = useState({
     conjId: '',
+    zonaId: '',
     cdpId: '',
+    tipoUnidad: 'APARTAMENTO',
     numero: '',
-    cantidad: '1',
+    areaM2: '1',
+    habitaciones: '1',
+    piso: '1',
     coefParticipacion: '0.00010000',
     estatus: 'A'
   });
@@ -29,6 +41,11 @@ const PropiedadFormPage = () => {
     loadAuxData();
     if (isEditing) loadPropiedad();
   }, [id]);
+
+  useEffect(() => {
+    if (formData.conjId) loadZonas(formData.conjId);
+    else setZonas([]);
+  }, [formData.conjId]);
 
   const loadAuxData = async () => {
     try {
@@ -43,14 +60,27 @@ const PropiedadFormPage = () => {
     }
   };
 
+  const loadZonas = async (conjId) => {
+    try {
+      const data = await getZonas(conjId);
+      setZonas(data || []);
+    } catch {
+      showToast('Error al cargar la estructura del conjunto', 'error');
+    }
+  };
+
   const loadPropiedad = async () => {
     try {
       const prop = await getPropiedadById(id);
       setFormData({
         conjId: prop.ppConjId?.toString() || '',
+        zonaId: prop.ppZonId?.toString() || '',
         cdpId: prop.ppCdpId?.toString() || '',
+        tipoUnidad: prop.tipoUnidad || 'APARTAMENTO',
         numero: prop.ppNumero || '',
-        cantidad: prop.ppCantidad?.toString() || '1',
+        areaM2: prop.ppAreaM2?.toString() || '1',
+        habitaciones: prop.ppHabitaciones?.toString() || '1',
+        piso: prop.ppPiso?.toString() || '1',
         coefParticipacion: prop.ppCoefParticipacion?.toString() || '0.00010000',
         estatus: prop.estatus || 'A'
       });
@@ -70,11 +100,20 @@ const PropiedadFormPage = () => {
   const validateForm = () => {
     const newErrors = {};
     if (!formData.conjId) newErrors.conjId = 'Seleccione un conjunto';
+    if (!formData.zonaId) newErrors.zonaId = 'Seleccione una zona (configure la estructura primero)';
     if (!formData.cdpId) newErrors.cdpId = 'Seleccione una clase de propiedad';
     if (!formData.numero.trim()) newErrors.numero = 'El número es requerido';
     else if (formData.numero.length > 20) newErrors.numero = 'Máximo 20 caracteres';
-    if (!formData.cantidad || parseFloat(formData.cantidad) <= 0) newErrors.cantidad = 'Debe ser mayor a 0';
-    if (!formData.coefParticipacion || parseFloat(formData.coefParticipacion) <= 0) newErrors.coefParticipacion = 'Debe ser mayor a 0';
+    if (!formData.areaM2 || parseFloat(formData.areaM2) <= 0) newErrors.areaM2 = 'Debe ser mayor a 0';
+    if (!formData.coefParticipacion || parseFloat(formData.coefParticipacion) <= 0) {
+      newErrors.coefParticipacion = 'Debe ser mayor a 0';
+    }
+    if (formData.tipoUnidad === 'APARTAMENTO') {
+      if (!formData.habitaciones || parseInt(formData.habitaciones) <= 0) {
+        newErrors.habitaciones = 'Indique las habitaciones';
+      }
+      if (!formData.piso || parseInt(formData.piso) <= 0) newErrors.piso = 'Indique el piso';
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -88,11 +127,16 @@ const PropiedadFormPage = () => {
 
     setSubmitting(true);
     try {
+      const esApto = formData.tipoUnidad === 'APARTAMENTO';
       const payload = {
         conjId: parseInt(formData.conjId),
+        zonaId: parseInt(formData.zonaId),
         cdpId: parseInt(formData.cdpId),
+        tipoUnidad: formData.tipoUnidad,
         numero: formData.numero.trim(),
-        cantidad: parseFloat(formData.cantidad),
+        areaM2: parseFloat(formData.areaM2),
+        habitaciones: esApto ? parseInt(formData.habitaciones) : null,
+        piso: esApto ? parseInt(formData.piso) : null,
         coefParticipacion: parseFloat(formData.coefParticipacion)
       };
 
@@ -110,6 +154,8 @@ const PropiedadFormPage = () => {
       setSubmitting(false);
     }
   };
+
+  const esApartamento = formData.tipoUnidad === 'APARTAMENTO';
 
   if (loading) {
     return (
@@ -144,6 +190,26 @@ const PropiedadFormPage = () => {
                   required
                 />
                 <FormSelect
+                  label="Zona / Torre"
+                  value={formData.zonaId}
+                  onChange={(v) => handleChange('zonaId', v)}
+                  options={zonas.map(z => ({
+                    value: z.id.toString(),
+                    label: `${z.nombre} (${z.tipo})`
+                  }))}
+                  placeholder={zonas.length ? 'Seleccione una zona' : 'El conjunto no tiene estructura'}
+                  error={errors.zonaId}
+                  required
+                />
+                <FormSelect
+                  label="Tipo de unidad"
+                  value={formData.tipoUnidad}
+                  onChange={(v) => handleChange('tipoUnidad', v)}
+                  options={TIPOS_UNIDAD}
+                  error={errors.tipoUnidad}
+                  required
+                />
+                <FormSelect
                   label="Clase de Propiedad"
                   value={formData.cdpId}
                   onChange={(v) => handleChange('cdpId', v)}
@@ -156,19 +222,39 @@ const PropiedadFormPage = () => {
                   label="Número"
                   value={formData.numero}
                   onChange={(v) => handleChange('numero', v)}
-                  placeholder="Ej: Apto 101, Casa 5"
+                  placeholder="Ej: Apto 101, Casa 5, Puesto 12"
                   error={errors.numero}
                   required
                 />
                 <FormInput
-                  label="Cantidad"
+                  label="Área (m2)"
                   type="number"
-                  step="0.0001"
-                  value={formData.cantidad}
-                  onChange={(v) => handleChange('cantidad', v)}
-                  error={errors.cantidad}
+                  step="0.01"
+                  value={formData.areaM2}
+                  onChange={(v) => handleChange('areaM2', v)}
+                  error={errors.areaM2}
                   required
                 />
+                {esApartamento && (
+                  <>
+                    <FormInput
+                      label="Habitaciones"
+                      type="number"
+                      value={formData.habitaciones}
+                      onChange={(v) => handleChange('habitaciones', v)}
+                      error={errors.habitaciones}
+                      required
+                    />
+                    <FormInput
+                      label="Piso"
+                      type="number"
+                      value={formData.piso}
+                      onChange={(v) => handleChange('piso', v)}
+                      error={errors.piso}
+                      required
+                    />
+                  </>
+                )}
                 <FormInput
                   label="Coeficiente de Participación"
                   type="number"

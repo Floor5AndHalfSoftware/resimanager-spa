@@ -60,6 +60,7 @@ const ContextSelector = () => {
     // Group contexts by type
     const administradoras = contextosAplanados.filter(c => c.tipo === 'ADMINISTRADORA');
     const conjuntos = contextosAplanados.filter(c => c.tipo === 'CONJUNTO');
+    const torres = contextosAplanados.filter(c => c.tipo === 'TORRE');
 
     if (contextosAplanados.length === 0) {
         return null; // Still loading
@@ -109,6 +110,35 @@ const ContextSelector = () => {
                                                 <label 
                                                     className="custom-control-label" 
                                                     htmlFor={`context-admin-${index}`}
+                                                >
+                                                    {getContextLabel(context)}
+                                                </label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {/* Torres Section */}
+                                {torres.length > 0 && (
+                                    <div className="context-section">
+                                        <div className="context-section-title">
+                                            <i className="fas fa-city mr-2"></i>
+                                            Torres
+                                        </div>
+                                        {torres.map((context, index) => (
+                                            <div key={`torre-${index}`} className="custom-control custom-radio mb-2">
+                                                <input
+                                                    type="radio"
+                                                    id={`context-torre-${index}`}
+                                                    name="context"
+                                                    className="custom-control-input"
+                                                    checked={selectedContext === context}
+                                                    onChange={() => handleContextSelect(context)}
+                                                    disabled={loading}
+                                                />
+                                                <label
+                                                    className="custom-control-label"
+                                                    htmlFor={`context-torre-${index}`}
                                                 >
                                                     {getContextLabel(context)}
                                                 </label>

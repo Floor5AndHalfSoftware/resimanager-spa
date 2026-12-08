@@ -33,12 +33,16 @@ const Login = () => {
             // Flatten contextos: expand each context with its profiles
             const contextosAplanados = [];
             (response.contextosDisponibles || []).forEach(contexto => {
-                const entidadId = contexto.tipo === 'ADMINISTRADORA' 
-                    ? contexto.administradora?.id 
-                    : contexto.conjunto?.id;
+                const entidadId = contexto.tipo === 'ADMINISTRADORA'
+                    ? contexto.administradora?.id
+                    : contexto.tipo === 'TORRE'
+                        ? contexto.zona?.id
+                        : contexto.conjunto?.id;
                 const entidadNombre = contexto.tipo === 'ADMINISTRADORA'
                     ? contexto.administradora?.nombre
-                    : contexto.conjunto?.nombre;
+                    : contexto.tipo === 'TORRE'
+                        ? contexto.zona?.nombre
+                        : contexto.conjunto?.nombre;
                 
                 (contexto.perfilesDisponibles || []).forEach(perfil => {
                     contextosAplanados.push({

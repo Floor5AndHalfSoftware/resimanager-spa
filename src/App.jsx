@@ -13,6 +13,15 @@ import GenericPage from "./pages/GenericPage.jsx";
 import PropertiesPage from "./pages/PropertiesPage.jsx";
 import PropiedadesPage from "./pages/PropiedadesPage.jsx";
 import PropiedadFormPage from "./pages/PropiedadFormPage.jsx";
+import ZonasPage from "./pages/ZonasPage.jsx";
+import AmbitosPage from "./pages/AmbitosPage.jsx";
+import RegistroPropietarioPage from "./pages/RegistroPropietarioPage.jsx";
+import TarifasPage from "./pages/TarifasPage.jsx";
+import FacturasPage from "./pages/FacturasPage.jsx";
+import FacturaDetallePage from "./pages/FacturaDetallePage.jsx";
+import GastosPage from "./pages/GastosPage.jsx";
+import FacturacionPanelPage from "./pages/FacturacionPanelPage.jsx";
+import MisFacturasPage from "./pages/MisFacturasPage.jsx";
 import PerfilesPage from "./pages/perfiles/PerfilesPage.jsx";
 import PerfilFormPage from "./pages/perfiles/PerfilFormPage.jsx";
 import PerfilDetailPage from "./pages/perfiles/PerfilDetailPage.jsx";
@@ -48,6 +57,7 @@ function InnerApp() {
                 <Route path="/forgot-password" element={<ForgotPasswordPage/>}/>
                 <Route path="/reset-password" element={<ResetPasswordPage/>}/>
                 <Route path="/showcase" element={<FormShowcase/>}/>
+                <Route path="/registro" element={<RegistroPropietarioPage />}/>
                 <Route 
                     path="/select-context" 
                     element={
@@ -101,7 +111,23 @@ function InnerApp() {
                     {/* Propietarios */}
                     <Route path="propietarios" element={<PropertiesPage />} />
                     <Route path="propietarios/list" element={<PropertiesPage />} />
+                    <Route path="propietarios/asistido" element={<RegistroPropietarioPage asistido />} />
+
+                    {/* Facturación */}
+                    <Route path="tarifas" element={<TarifasPage />} />
+                    <Route path="facturas" element={<FacturasPage />} />
+                    <Route path="facturas/mias" element={<MisFacturasPage />} />
+                    <Route path="facturas/:id" element={<FacturaDetallePage />} />
+                    <Route path="gastos" element={<GastosPage />} />
+                    <Route path="gastos/list" element={<GastosPage />} />
+                    <Route path="panel-facturacion" element={<FacturacionPanelPage />} />
                     <Route path="propietario/:method" element={<PropertiesPage />} />
+
+                    {/* Estructura del condominio */}
+                    <Route path="zonas" element={<ZonasPage />} />
+                    <Route path="zonas/list" element={<ZonasPage />} />
+                    <Route path="ambitos" element={<AmbitosPage />} />
+                    <Route path="ambitos/list" element={<AmbitosPage />} />
 
                     {/* Propiedades */}
                     <Route path="propiedades" element={<PropiedadesPage />} />
