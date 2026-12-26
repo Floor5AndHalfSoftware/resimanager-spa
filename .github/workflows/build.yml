@@ -84,6 +84,9 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
 
+      - name: Make Gradle wrapper executable
+        run: chmod +x android/gradlew
+
       - name: Build Release APK
         if: steps.check-keystore.outputs.available == 'true' && github.event_name != 'pull_request'
         working-directory: android
