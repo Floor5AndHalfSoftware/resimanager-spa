@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { flattenContextos } from '../../utils/contextos';
+import { isNativeAuth } from '../../services/api';
 
 const ContextSelector = () => {
     const { selectContext, activeContext, contextosDisponibles, logout } = useAuth();
@@ -17,8 +18,19 @@ const ContextSelector = () => {
             return;
         }
 
-        let contextos = [];
         const stored = localStorage.getItem('contextosAplanados');
+        if (!isNativeAuth()) {
+            // Web: comportamiento original sin cambios
+            if (stored) {
+                setContextosAplanados(JSON.parse(stored));
+            } else {
+                navigate('/login', { replace: true });
+            }
+            return;
+        }
+
+        // Móvil: una instalación nueva no tiene contextosAplanados; derivarlos.
+        let contextos = [];
         if (stored) {
             try {
                 contextos = JSON.parse(stored) || [];
@@ -33,7 +45,8 @@ const ContextSelector = () => {
             }
         }
         setContextosAplanados(contextos);
-    }, [activeContext, contextosDisponibles, navigate]);
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // Empty deps intentional - we only want this to run once on mount
 
     const handleLogout = () => {
         logout();
@@ -76,6 +89,9 @@ const ContextSelector = () => {
     const torres = contextosAplanados.filter(c => c.tipo === 'TORRE');
 
     if (contextosAplanados.length === 0) {
+        if (!isNativeAuth()) {
+            return null; // Web: comportamiento original
+        }
         return (
             <div className="login-page">
                 <div className="context-selector-box">

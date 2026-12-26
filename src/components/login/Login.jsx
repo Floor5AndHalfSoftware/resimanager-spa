@@ -18,6 +18,7 @@ const Login = () => {
     const [useRecovery, setUseRecovery] = useState(false);
     const [recoveryCode, setRecoveryCode] = useState('');
     const [rememberDevice, setRememberDevice] = useState(true);
+    const [showPassword, setShowPassword] = useState(false);
 
     useEffect(() => {
         if (localStorage.getItem('sessionExpired')) {
@@ -209,7 +210,7 @@ const Login = () => {
                                         <label htmlFor="password">Contraseña</label>
                                         <div className="input-group">
                                             <input
-                                                type="password"
+                                                type={showPassword ? 'text' : 'password'}
                                                 className="form-control"
                                                 id="password"
                                                 placeholder="Ingresa tu contraseña"
@@ -219,6 +220,16 @@ const Login = () => {
                                                 required
                                             />
                                             <div className="input-group-append">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-secondary"
+                                                    onClick={() => setShowPassword((prev) => !prev)}
+                                                    disabled={loading}
+                                                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                                    title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                                >
+                                                    <span className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></span>
+                                                </button>
                                                 <div className="input-group-text">
                                                     <span className="fas fa-lock"></span>
                                                 </div>

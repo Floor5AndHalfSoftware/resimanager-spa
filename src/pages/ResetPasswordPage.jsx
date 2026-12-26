@@ -9,6 +9,8 @@ const ResetPasswordPage = () => {
 
     const [password, setPassword] = useState('');
     const [confirm, setConfirm] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [ok, setOk] = useState(false);
@@ -60,7 +62,7 @@ const ResetPasswordPage = () => {
                                         <label htmlFor="password">Nueva contraseña</label>
                                         <div className="input-group">
                                             <input
-                                                type="password"
+                                                type={showPassword ? 'text' : 'password'}
                                                 className="form-control"
                                                 id="password"
                                                 placeholder="Mínimo 8 caracteres"
@@ -71,6 +73,16 @@ const ResetPasswordPage = () => {
                                                 minLength={8}
                                             />
                                             <div className="input-group-append">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-secondary"
+                                                    onClick={() => setShowPassword((prev) => !prev)}
+                                                    disabled={loading}
+                                                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                                    title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                                >
+                                                    <span className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></span>
+                                                </button>
                                                 <div className="input-group-text">
                                                     <span className="fas fa-lock"></span>
                                                 </div>
@@ -81,7 +93,7 @@ const ResetPasswordPage = () => {
                                         <label htmlFor="confirm">Confirmar contraseña</label>
                                         <div className="input-group">
                                             <input
-                                                type="password"
+                                                type={showConfirm ? 'text' : 'password'}
                                                 className="form-control"
                                                 id="confirm"
                                                 placeholder="Repite la contraseña"
@@ -92,6 +104,16 @@ const ResetPasswordPage = () => {
                                                 minLength={8}
                                             />
                                             <div className="input-group-append">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-secondary"
+                                                    onClick={() => setShowConfirm((prev) => !prev)}
+                                                    disabled={loading}
+                                                    aria-label={showConfirm ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                                    title={showConfirm ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                                >
+                                                    <span className={`fas ${showConfirm ? 'fa-eye-slash' : 'fa-eye'}`}></span>
+                                                </button>
                                                 <div className="input-group-text">
                                                     <span className="fas fa-lock"></span>
                                                 </div>

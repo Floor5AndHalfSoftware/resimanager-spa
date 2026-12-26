@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 
 /**
@@ -33,6 +34,9 @@ const FormInput = ({
     warning,
     ...props
 }) => {
+    const [showPassword, setShowPassword] = useState(false);
+    const inputType = type === 'password' ? (showPassword ? 'text' : 'password') : type;
+
     // Determinar la clase de validación
     let validationClass = '';
     if (error) validationClass = 'is-invalid';
@@ -41,7 +45,7 @@ const FormInput = ({
 
     const inputElement = (
         <input
-            type={type}
+            type={inputType}
             className={`form-control ${validationClass} ${className}`}
             id={id}
             placeholder={placeholder}
@@ -56,13 +60,27 @@ const FormInput = ({
     return (
         <div className="form-group">
             {label && <label htmlFor={id}>{label}</label>}
-            {icon ? (
+            {icon || type === 'password' ? (
                 <div className="input-group">
                     {inputElement}
                     <div className="input-group-append">
-                        <div className="input-group-text">
-                            <span className={`fas ${icon}`}></span>
-                        </div>
+                        {icon && (
+                            <div className="input-group-text">
+                                <span className={`fas ${icon}`}></span>
+                            </div>
+                        )}
+                        {type === 'password' && (
+                            <button
+                                type="button"
+                                className="btn btn-outline-secondary"
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                disabled={disabled}
+                                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                                title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                            >
+                                <span className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></span>
+                            </button>
+                        )}
                     </div>
                 </div>
             ) : (

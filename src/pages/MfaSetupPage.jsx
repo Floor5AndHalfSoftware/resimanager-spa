@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import QRCode from 'qrcode';
 import PageLayout from '../components/common/PageLayout';
 import FormInput from '../components/forms/FormInput';
-import { mfaSetup, mfaEnable } from '../services/api';
+import { mfaSetup, mfaEnable, isNativeAuth } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { showToast } from '../components/common/Toast';
 
@@ -64,6 +64,10 @@ const MfaSetupPage = () => {
   };
 
   const continuar = async () => {
+    if (!isNativeAuth()) {
+      navigate(sessionIssued ? '/select-context' : '/dashboard/seguridad');
+      return;
+    }
     if (!sessionIssued) {
       navigate('/dashboard/seguridad');
       return;
