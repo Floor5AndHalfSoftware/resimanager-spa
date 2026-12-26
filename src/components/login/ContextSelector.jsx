@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { flattenContextos } from '../../utils/contextos';
 
 const ContextSelector = () => {
-    const { selectContext, activeContext } = useAuth();
+    const { selectContext, activeContext, contextosDisponibles, logout } = useAuth();
     const [contextosAplanados, setContextosAplanados] = useState([]);
     const [selectedContext, setSelectedContext] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -16,16 +17,28 @@ const ContextSelector = () => {
             return;
         }
 
-        // Load flattened contexts from localStorage
+        let contextos = [];
         const stored = localStorage.getItem('contextosAplanados');
         if (stored) {
-            setContextosAplanados(JSON.parse(stored));
-        } else {
-            // No contexts available, redirect to login
-            navigate('/login', { replace: true });
+            try {
+                contextos = JSON.parse(stored) || [];
+            } catch {
+                contextos = [];
+            }
         }
-    }, []); // eslint-disable-line react-hooks/exhaustive-deps
-    // Empty deps intentional - we only want this to run once on mount
+        if (contextos.length === 0) {
+            contextos = flattenContextos(contextosDisponibles);
+            if (contextos.length > 0) {
+                localStorage.setItem('contextosAplanados', JSON.stringify(contextos));
+            }
+        }
+        setContextosAplanados(contextos);
+    }, [activeContext, contextosDisponibles, navigate]);
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login', { replace: true });
+    };
 
     const handleContextSelect = (context) => {
         setSelectedContext(context);
@@ -63,7 +76,23 @@ const ContextSelector = () => {
     const torres = contextosAplanados.filter(c => c.tipo === 'TORRE');
 
     if (contextosAplanados.length === 0) {
-        return null; // Still loading
+        return (
+            <div className="login-page">
+                <div className="context-selector-box">
+                    <div className="card card-outline card-primary">
+                        <div className="card-header text-center">
+                            <img src="/resimanager-logo-form.png" alt="ResiManager" style={{ maxHeight: '120px', maxWidth: '250px', width: 'auto' }} />
+                        </div>
+                        <div className="card-body text-center">
+                            <p className="login-box-msg">No tienes contextos disponibles. Contacta al administrador.</p>
+                            <button type="button" className="btn btn-secondary" onClick={handleLogout}>
+                                Cerrar sesión
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     return (

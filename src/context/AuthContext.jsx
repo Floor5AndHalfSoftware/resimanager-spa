@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import * as api from '../services/api';
+import { flattenContextos } from '../utils/contextos';
 
 const AuthContext = createContext(null);
 const REFRESH_MARGIN_MS = 120_000;
@@ -40,6 +41,7 @@ export const AuthProvider = ({ children }) => {
         }
         if (response?.contextosDisponibles) {
             localStorage.setItem('contextosDisponibles', JSON.stringify(response.contextosDisponibles));
+            localStorage.setItem('contextosAplanados', JSON.stringify(flattenContextos(response.contextosDisponibles)));
             setContextosDisponibles(response.contextosDisponibles);
         }
         if (response?.accessTokenExpiresIn) {
@@ -65,6 +67,9 @@ export const AuthProvider = ({ children }) => {
 
         setUser(storedUser);
         setContextosDisponibles(storedContextos || []);
+        if (storedContextos?.length && !localStorage.getItem('contextosAplanados')) {
+            localStorage.setItem('contextosAplanados', JSON.stringify(flattenContextos(storedContextos)));
+        }
         setActiveContext(storedActiveContext);
         setActivePerfilId(storedPerfilId ? parseInt(storedPerfilId) : null);
 

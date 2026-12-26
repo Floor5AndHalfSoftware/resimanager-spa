@@ -10,7 +10,7 @@ import { showToast } from '../components/common/Toast';
 const MfaSetupPage = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { user, applySession } = useAuth();
+  const { user, applySession, selectContext } = useAuth();
   const enrollmentToken = state?.enrollmentToken;
 
   const [setup, setSetup] = useState(null);
@@ -63,8 +63,27 @@ const MfaSetupPage = () => {
     }
   };
 
-  const continuar = () => {
-    navigate(sessionIssued ? '/select-context' : '/dashboard/seguridad');
+  const continuar = async () => {
+    if (!sessionIssued) {
+      navigate('/dashboard/seguridad');
+      return;
+    }
+    let contextos = [];
+    try {
+      contextos = JSON.parse(localStorage.getItem('contextosAplanados') || '[]');
+    } catch {
+      contextos = [];
+    }
+    if (contextos.length === 1) {
+      try {
+        await selectContext(contextos[0]);
+        navigate('/dashboard');
+        return;
+      } catch (error) {
+        showToast(error.message || 'Error al activar el contexto', 'error');
+      }
+    }
+    navigate('/select-context');
   };
 
   const contenido = (
@@ -83,7 +102,7 @@ const MfaSetupPage = () => {
             <ul className="list-group mb-3">
               {recoveryCodes.map(c => <li key={c} className="list-group-item"><code>{c}</code></li>)}
             </ul>
-            <button className="btn btn-primary" onClick={continuar}>Continuar</button>
+            <button type="button" className="btn btn-primary" onClick={continuar}>Continuar</button>
           </>
         ) : setup ? (
           <>

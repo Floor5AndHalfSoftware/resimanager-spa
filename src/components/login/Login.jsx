@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from '../../context/AuthContext';
 import { verifyMfa } from '../../services/api';
+import { flattenContextos } from '../../utils/contextos';
 
 const Login = () => {
     const navigate = useNavigate();
@@ -35,29 +36,7 @@ const Login = () => {
     const finishLogin = async (response) => {
         applySession(response);
 
-        const contextosAplanados = [];
-        (response.contextosDisponibles || []).forEach(contexto => {
-            const entidadId = contexto.tipo === 'ADMINISTRADORA'
-                ? contexto.administradora?.id
-                : contexto.tipo === 'TORRE'
-                    ? contexto.zona?.id
-                    : contexto.conjunto?.id;
-            const entidadNombre = contexto.tipo === 'ADMINISTRADORA'
-                ? contexto.administradora?.nombre
-                : contexto.tipo === 'TORRE'
-                    ? contexto.zona?.nombre
-                    : contexto.conjunto?.nombre;
-
-            (contexto.perfilesDisponibles || []).forEach(perfil => {
-                contextosAplanados.push({
-                    tipo: contexto.tipo,
-                    entidadId,
-                    entidadNombre,
-                    perfilId: perfil.id,
-                    perfilNombre: perfil.nombre
-                });
-            });
-        });
+        const contextosAplanados = flattenContextos(response.contextosDisponibles);
 
         if (contextosAplanados.length > 1) {
             localStorage.setItem('contextosAplanados', JSON.stringify(contextosAplanados));
