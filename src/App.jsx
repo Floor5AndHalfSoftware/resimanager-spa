@@ -29,6 +29,7 @@ import PerfilFormPage from "./pages/perfiles/PerfilFormPage.jsx";
 import PerfilDetailPage from "./pages/perfiles/PerfilDetailPage.jsx";
 import UsuariosPage from "./pages/UsuariosPage.jsx";
 import UsuarioFormPage from "./pages/UsuarioFormPage.jsx";
+import UsuarioCreatePage from "./pages/UsuarioCreatePage.jsx";
 import AdministradorasPage from "./pages/AdministradorasPage.jsx";
 import AdministradoraFormPage from "./pages/AdministradoraFormPage.jsx";
 import ConjuntosPage from "./pages/ConjuntosPage.jsx";
@@ -89,6 +90,7 @@ function InnerApp() {
                     {/* Usuarios */}
                     <Route path="usuarios" element={<UsuariosPage />} />
                     <Route path="usuarios/list" element={<UsuariosPage />} />
+                    <Route path="usuarios/nuevo" element={<UsuarioCreatePage />} />
                     <Route path="usuarios/:id/editar" element={<UsuarioFormPage />} />
 
                     {/* Administradoras */}

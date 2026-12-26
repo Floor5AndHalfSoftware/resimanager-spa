@@ -83,6 +83,13 @@ const UsuariosPage = () => {
                 Lista de Usuarios
               </h3>
               <div className="card-tools">
+                <button
+                  className="btn btn-sm btn-success mr-1"
+                  onClick={() => navigate('/dashboard/usuarios/nuevo')}
+                  title="Nuevo usuario"
+                >
+                  <i className="fas fa-user-plus"></i> Nuevo
+                </button>
                 <button 
                   className="btn btn-sm btn-primary" 
                   onClick={handleReload}

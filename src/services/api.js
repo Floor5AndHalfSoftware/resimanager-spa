@@ -654,6 +654,22 @@ export const getUsuarios = async (params = {}) => {
 };
 
 /**
+ * Create a new user
+ * @param {object} data - { documento, nombre, apellido, telefono, email, usuario, password, estatus }
+ * @returns {Promise} Created user
+ */
+export const createUsuario = async (data) => {
+    const response = await apiFetch(`${BASE_URL}/usuarios`, {
+        method: 'POST',
+        headers: getHeaders(),
+        credentials: 'include',
+        body: JSON.stringify(data)
+    });
+
+    return handleResponse(response);
+};
+
+/**
  * Get user by ID
  * @param {number} usuarioId - User ID
  * @returns {Promise} User details
@@ -1420,6 +1436,7 @@ export default {
     getUsuarioPerfiles,
     // Usuarios
     getUsuarios,
+    createUsuario,
     getUsuarioById,
     updateUsuario,
     deleteUsuario,

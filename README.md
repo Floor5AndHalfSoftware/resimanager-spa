@@ -109,6 +109,7 @@ Convenciones: componentes y archivos en **PascalCase**; páginas con sufijo `Pag
 | `/dashboard` | DashboardPage | Layout con menú dinámico |
 | `/dashboard/` | HomePage | Dashboard con estadísticas dinámicas |
 | `/dashboard/usuarios` | UsuariosPage | Listado de usuarios |
+| `/dashboard/usuarios/nuevo` | UsuarioCreatePage | Crear usuario + asignar contexto/perfil |
 | `/dashboard/usuarios/:id/editar` | UsuarioFormPage | Editar usuario |
 | `/dashboard/usuarios/:usuarioId/perfiles` | UsuarioPerfilesPage | Perfiles del usuario |
 | `/dashboard/perfiles` | PerfilesPage | Listado de perfiles |
