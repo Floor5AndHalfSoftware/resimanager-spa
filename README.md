@@ -7,8 +7,9 @@ Aplicación web (SPA) de ResiManager para la gestión de condominios, residencia
 ## Resumen
 
 - **React 19 + Vite 5** con **AdminLTE 3** (tema) y **FontAwesome 6**.
-- **Sesión por cookies HttpOnly** (`jwt` + `refresh`): el token **no** se guarda en `localStorage`.
-- **Refresco silencioso** *single-flight* ante `401`; si el refresh falla, redirige a login.
+- **App móvil Android/iOS con Capacitor 9** (misma web empaquetada).
+- **Sesión:** cookies HttpOnly (`jwt` + `refresh`) en web; **Bearer + almacenamiento seguro** en la app nativa. El token **no** se guarda en `localStorage`.
+- **Refresco silencioso** *single-flight* ante `401`; si el refresh falla, React Router redirige a login.
 - **Menú dinámico** según el perfil activo y navegación **multi-tenant** (selección de contexto).
 - CRUDs de usuarios, perfiles, administradoras, conjuntos, propiedades y propietarios, más asignación de perfiles.
 - **0 tests automatizados** (pendiente).
@@ -24,8 +25,10 @@ Aplicación web (SPA) de ResiManager para la gestión de condominios, residencia
 | FontAwesome Free | 6.6 |
 | jQuery | 3.7.1 (declarado; no usado en runtime) |
 | ESLint | 9.x (flat config) |
+| Capacitor | 9.x (Android + iOS) |
+| Secure Storage | `@aparajita/capacitor-secure-storage` 9.x |
 
-Scripts: `dev`, `build`, `lint`, `preview`.
+Scripts: `dev`, `build`, `lint`, `preview`, `start`, `cap:sync`, `cap:build`, `cap:open`, `cap:run`.
 
 ## Estructura
 
@@ -43,10 +46,13 @@ src/
 ├── hooks/               # useMenuData.jsx, Menu.json
 ├── pages/               # una página por ruta (+ perfiles/, asignaciones/)
 ├── services/api.js      # capa API centralizada
+├── services/nativeSession.js  # tokens + almacenamiento seguro (Capacitor)
 ├── App.jsx              # definición de rutas
 ├── main.jsx             # bootstrap + imports globales (FontAwesome, index.css)
 └── index.css            # estilos propios sobre AdminLTE
 ```
+
+Nativo: `capacitor.config.json`, `android/`, `ios/` y `.github/workflows/build.yml`.
 
 Convenciones: componentes y archivos en **PascalCase**; páginas con sufijo `Page.jsx` / `FormPage.jsx` / `DetailPage.jsx`; subcarpetas por dominio en `pages/`; un componente por archivo.
 
@@ -76,14 +82,15 @@ Convenciones: componentes y archivos en **PascalCase**; páginas con sufijo `Pag
 
 ## Sesión y capa API
 
-- Login envía la contraseña en **Base64** (`btoa`). Sesión en cookies HttpOnly `jwt` (access, 30 min) + `refresh` (7 días).
+- Login envía la contraseña en **Base64** (`btoa`). En web, sesión en cookies HttpOnly `jwt` (access, 30 min) + `refresh` (7 días). En nativo se envía `X-Auth-Mode: bearer`: access en memoria y refresh/MFA device en `SecureStorage`.
 - Toda la red se centraliza en `services/api.js`:
   - `BASE_URL = VITE_API_BASE_URL + VITE_API_VERSION`.
-  - Todas las llamadas usan `credentials: 'include'`.
+  - Web: todas las llamadas usan `credentials: 'include'`.
+  - Nativo: `apiFetch` añade `X-Auth-Mode: bearer` y `Authorization: Bearer`.
   - `handleResponse()` unifica parseo de JSON y errores (`status`/`data`).
 - `apiFetch` implementa **refresco silencioso**:
   - Ante `401` (excepto `/refresh`, `/login`, `/logout`), llama **una sola vez** a `POST /v1/refresh` (promesa compartida *single-flight*) y **reintenta** la petición original.
-  - Si el refresh falla: limpia `localStorage`, emite el evento `resimanager:session-expired` y redirige a `/login`.
+  - Si el refresh falla: limpia `localStorage`, emite el evento `resimanager:session-expired` y `ProtectedRoute` navega a `/login` (sin recarga completa).
 - **`AuthContext`** (`useAuth`) expone: `user`, `contextosDisponibles`, `activeContext`, `activePerfilId`, `loading`, `login`, `logout`, `selectContext`, `isAuthenticated`, `hasActiveContext`. Escucha `resimanager:session-expired` para resetear el estado.
 
 ## Routing
@@ -123,10 +130,14 @@ Convenciones: componentes y archivos en **PascalCase**; páginas con sufijo `Pag
 ## Configuración
 
 ```env
-VITE_API_BASE_URL=http://localhost:8080
+VITE_API_BASE_URL=http://localhost:8000
 VITE_API_VERSION=/v1
 VITE_PORT=5000
 ```
+
+- Local (`npm run dev`): `.env.development` → `http://localhost:8000`.
+- Producción / móvil (`npm run build`): `.env.production` → `https://resimanager-api.proyectosofia.org`. El CI móvil inyecta estas mismas variables en el build.
+- `.env*` está en `.gitignore`; en Railway las variables se definen en el servicio.
 
 ## Ejecución
 
@@ -138,9 +149,22 @@ npm run lint
 npm run preview
 ```
 
+Móvil (Capacitor):
+
+```bash
+npm run cap:build   # build web + copia a android/ios
+npm run cap:sync    # solo sync (requiere build previo)
+npm run cap:open    # abre Android Studio / Xcode
+npm run cap:run     # ejecuta en emulador/dispositivo
+```
+
+En emulador Android, para backend local usar `VITE_API_BASE_URL=http://10.0.2.2:8000` (cleartext permitido solo en debug); en iOS usar la IP LAN del equipo.
+
 ## Despliegue
 
-- **Vercel:** integración automática desde `main`. `vercel.json` define el rewrite SPA (`/(.*) → /index.html`) y headers MIME para `/assets/*.js|css`.
+- **Railway:** servicio `ResiManagerSPA`, dominio `https://resimanager-spa.proyectosofia.org`. Build `npm run build` y arranque con `npm start` (`vite preview --host 0.0.0.0 --port ${PORT:-4173}`). Variables del servicio: `VITE_API_BASE_URL=https://resimanager-api.proyectosofia.org`, `VITE_API_VERSION=/v1`. Deploy con `railway up` desde este repo. Detalle en `../docs/infraestructura.md`.
+- **GitHub Actions móvil:** `.github/workflows/build.yml` (independiente de Railway): Android APK (release firmado o debug) e iOS archive/IPA; secrets Android/iOS y release draft en tags `v*`. Detalle en `../docs/infraestructura.md`.
+- **Vercel (heredado):** `vercel.json` define el rewrite SPA (`/(.*) → /index.html`) y headers MIME para `/assets/*.js|css`; no se usa en Railway.
 
 ## Estado y pendientes
 
@@ -154,5 +178,5 @@ Frontend **~88%**. Completos: login/contexto, sesión con refresco silencioso, m
 - Usar clases AdminLTE/Bootstrap; evitar CSS ad-hoc fuera de `index.css`.
 - Centralizar toda la red en `services/api.js` (usar `apiFetch`, no `fetch` directo).
 - Documentar props de componentes y mantener las rutas genéricas al final de `App.jsx`.
-- No guardar el token en `localStorage` (vive en cookies HttpOnly).
+- No guardar el token en `localStorage`: en web vive en cookies HttpOnly; en nativo el refresh va en SecureStorage y el access en memoria.
 - No asumir que el JS de AdminLTE/Bootstrap está cargado.

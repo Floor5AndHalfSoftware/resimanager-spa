@@ -1,7 +1,8 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import * as api from '../services/api';
 
 const AuthContext = createContext(null);
+const REFRESH_MARGIN_MS = 120_000;
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
@@ -9,76 +10,141 @@ export const AuthProvider = ({ children }) => {
     const [activeContext, setActiveContext] = useState(null);
     const [activePerfilId, setActivePerfilId] = useState(null);
     const [loading, setLoading] = useState(true);
+    const refreshTimer = useRef(null);
+
+    const clearRefreshTimer = useCallback(() => {
+        if (refreshTimer.current) {
+            clearTimeout(refreshTimer.current);
+            refreshTimer.current = null;
+        }
+    }, []);
+
+    const scheduleRefresh = useCallback((expiresAt) => {
+        clearRefreshTimer();
+        if (!expiresAt) return;
+        const delay = Math.max(expiresAt - Date.now() - REFRESH_MARGIN_MS, 30_000);
+        refreshTimer.current = setTimeout(async () => {
+            try {
+                await api.refreshSession();
+                scheduleRefresh(api.getSessionExpiresAt());
+            } catch {
+                api.expireSession();
+            }
+        }, delay);
+    }, [clearRefreshTimer]);
+
+    const applySession = useCallback((response) => {
+        if (response?.usuario) {
+            localStorage.setItem('usuario', JSON.stringify(response.usuario));
+            setUser(response.usuario);
+        }
+        if (response?.contextosDisponibles) {
+            localStorage.setItem('contextosDisponibles', JSON.stringify(response.contextosDisponibles));
+            setContextosDisponibles(response.contextosDisponibles);
+        }
+        if (response?.accessTokenExpiresIn) {
+            api.setSessionExpiry(response.accessTokenExpiresIn);
+        }
+        const expiresAt = api.getSessionExpiresAt();
+        if (expiresAt) {
+            scheduleRefresh(expiresAt);
+        }
+    }, [scheduleRefresh]);
 
     // Initialize auth state from localStorage on mount
     useEffect(() => {
-        const initializeAuth = () => {
-            // Note: Token is now in HttpOnly cookie, we don't store it in localStorage
-            const storedUser = api.getCurrentUser();
-            const storedContextos = api.getContextosDisponibles();
-            const storedActiveContext = api.getActiveContext();
-            const storedPerfilId = localStorage.getItem('activePerfilId');
+        const storedUser = api.getCurrentUser();
+        const storedContextos = api.getContextosDisponibles();
+        const storedActiveContext = api.getActiveContext();
+        const storedPerfilId = localStorage.getItem('activePerfilId');
 
-            if (storedUser) {
-                setUser(storedUser);
-                setContextosDisponibles(storedContextos || []);
-                setActiveContext(storedActiveContext);
-                setActivePerfilId(storedPerfilId ? parseInt(storedPerfilId) : null);
-            }
-            
+        if (!storedUser) {
             setLoading(false);
+            return;
+        }
+
+        setUser(storedUser);
+        setContextosDisponibles(storedContextos || []);
+        setActiveContext(storedActiveContext);
+        setActivePerfilId(storedPerfilId ? parseInt(storedPerfilId) : null);
+
+        const restoreSession = async () => {
+            try {
+                if (api.isNativeAuth()) {
+                    // En nativo el access token vive solo en memoria: renovar al arrancar
+                    await api.refreshSession();
+                    scheduleRefresh(api.getSessionExpiresAt());
+                } else {
+                    const expiresAt = api.getSessionExpiresAt();
+                    if (expiresAt) {
+                        scheduleRefresh(expiresAt);
+                    } else {
+                        // Sesiones previas a este cambio: intentar refrescar para fijar el TTL.
+                        await api.refreshSession();
+                        scheduleRefresh(api.getSessionExpiresAt());
+                    }
+                }
+            } catch {
+                api.expireSession();
+                setUser(null);
+                setContextosDisponibles([]);
+                setActiveContext(null);
+                setActivePerfilId(null);
+            } finally {
+                setLoading(false);
+            }
         };
 
-        initializeAuth();
-    }, []);
+        restoreSession();
+    }, [scheduleRefresh]);
 
     // Reset local state when the session cannot be renewed (refresh token invalid/expired).
-    // api.js clears localStorage and redirects to /login; here we only sync React state.
     useEffect(() => {
         const onSessionExpired = () => {
+            clearRefreshTimer();
             setUser(null);
             setContextosDisponibles([]);
             setActiveContext(null);
             setActivePerfilId(null);
         };
+        const onSessionRefreshed = () => {
+            scheduleRefresh(api.getSessionExpiresAt());
+        };
+        const onVisibility = () => {
+            if (document.visibilityState !== 'visible') return;
+            const expiresAt = api.getSessionExpiresAt();
+            if (expiresAt && Date.now() > expiresAt - 60_000) {
+                api.refreshSession()
+                    .then(() => scheduleRefresh(api.getSessionExpiresAt()))
+                    .catch(() => api.expireSession());
+            }
+        };
 
         window.addEventListener('resimanager:session-expired', onSessionExpired);
-        return () => window.removeEventListener('resimanager:session-expired', onSessionExpired);
-    }, []);
+        window.addEventListener('resimanager:session-refreshed', onSessionRefreshed);
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+            clearRefreshTimer();
+            window.removeEventListener('resimanager:session-expired', onSessionExpired);
+            window.removeEventListener('resimanager:session-refreshed', onSessionRefreshed);
+            document.removeEventListener('visibilitychange', onVisibility);
+        };
+    }, [clearRefreshTimer, scheduleRefresh]);
 
     /**
-     * Login function
-     * @param {string} username 
-     * @param {string} password 
-     * @returns {Promise<object>} Login response
+     * Login function. Con MFA activo no se aplica la sesión hasta verificar el segundo factor.
      */
     const login = async (username, password) => {
-        try {
-            const response = await api.login(username, password);
-
-            // Note: Token is now stored in HttpOnly cookie by backend
-            // We don't store it in localStorage anymore for security
-            
-            // Store user data
-            localStorage.setItem('usuario', JSON.stringify(response.usuario));
-            setUser(response.usuario);
-
-            // Store available contexts
-            const contextos = response.contextosDisponibles || [];
-            localStorage.setItem('contextosDisponibles', JSON.stringify(contextos));
-            setContextosDisponibles(contextos);
-
-            return response;
-        } catch (error) {
-            console.error('Login error:', error);
-            throw error;
+        const response = await api.login(username, password);
+        const needsSecondFactor = response?.mfaRequired || response?.mfaEnrollmentRequired;
+        if (!needsSecondFactor) {
+            applySession(response);
         }
+        return response;
     };
 
     /**
      * Select and activate a context
-     * @param {object} context - Context to activate
-     * @returns {Promise<object>} New token and context info
      */
     const selectContext = async (context) => {
         try {
@@ -87,22 +153,19 @@ export const AuthProvider = ({ children }) => {
                 entidadId: context.entidadId,
                 perfilId: context.perfilId
             };
-            
-            console.log('Seleccionando contexto:', contextData);
 
             const response = await api.cambiarContexto(contextData);
-            console.log('Respuesta cambio de contexto:', response);
 
-            // Note: New token is now stored in HttpOnly cookie by backend
-            // We don't store it in localStorage anymore
-
-            // Store active context
             localStorage.setItem('activeContext', JSON.stringify(context));
             setActiveContext(context);
 
-            // Store active perfil ID
             localStorage.setItem('activePerfilId', context.perfilId.toString());
             setActivePerfilId(context.perfilId);
+
+            if (response?.accessTokenExpiresIn) {
+                api.setSessionExpiry(response.accessTokenExpiresIn);
+            }
+            scheduleRefresh(api.getSessionExpiresAt());
 
             return response;
         } catch (error) {
@@ -115,6 +178,7 @@ export const AuthProvider = ({ children }) => {
      * Logout function
      */
     const logout = () => {
+        clearRefreshTimer();
         api.logout();
         setUser(null);
         setContextosDisponibles([]);
@@ -122,20 +186,8 @@ export const AuthProvider = ({ children }) => {
         setActivePerfilId(null);
     };
 
-    /**
-     * Check if user is authenticated
-     * Note: Token is now in HttpOnly cookie, so we check if user data exists
-     */
-    const isAuthenticated = () => {
-        return !!user;
-    };
-
-    /**
-     * Check if user has an active context
-     */
-    const hasActiveContext = () => {
-        return !!activeContext;
-    };
+    const isAuthenticated = () => !!user;
+    const hasActiveContext = () => !!activeContext;
 
     const value = {
         user,
@@ -146,6 +198,7 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         selectContext,
+        applySession,
         isAuthenticated,
         hasActiveContext
     };
@@ -157,9 +210,6 @@ export const AuthProvider = ({ children }) => {
     );
 };
 
-/**
- * Hook to use auth context
- */
 export const useAuth = () => {
     const context = useContext(AuthContext);
     if (!context) {

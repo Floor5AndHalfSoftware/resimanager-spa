@@ -155,6 +155,11 @@ const HomePage = () => {
                                                 <i className="fas fa-receipt mr-1"></i> Mis facturas
                                             </Link>
                                         </div>
+                                        <div className="col-md-3 mb-2">
+                                            <Link to="/dashboard/seguridad" className="btn btn-outline-danger btn-block">
+                                                <i className="fas fa-shield-alt mr-1"></i> Seguridad (MFA)
+                                            </Link>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

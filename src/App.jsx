@@ -22,6 +22,8 @@ import FacturaDetallePage from "./pages/FacturaDetallePage.jsx";
 import GastosPage from "./pages/GastosPage.jsx";
 import FacturacionPanelPage from "./pages/FacturacionPanelPage.jsx";
 import MisFacturasPage from "./pages/MisFacturasPage.jsx";
+import MfaSetupPage from "./pages/MfaSetupPage.jsx";
+import SecurityPage from "./pages/SecurityPage.jsx";
 import PerfilesPage from "./pages/perfiles/PerfilesPage.jsx";
 import PerfilFormPage from "./pages/perfiles/PerfilFormPage.jsx";
 import PerfilDetailPage from "./pages/perfiles/PerfilDetailPage.jsx";
@@ -58,6 +60,7 @@ function InnerApp() {
                 <Route path="/reset-password" element={<ResetPasswordPage/>}/>
                 <Route path="/showcase" element={<FormShowcase/>}/>
                 <Route path="/registro" element={<RegistroPropietarioPage />}/>
+                <Route path="/mfa-setup" element={<MfaSetupPage />}/>
                 <Route 
                     path="/select-context" 
                     element={
@@ -121,6 +124,8 @@ function InnerApp() {
                     <Route path="gastos" element={<GastosPage />} />
                     <Route path="gastos/list" element={<GastosPage />} />
                     <Route path="panel-facturacion" element={<FacturacionPanelPage />} />
+                    <Route path="mfa-setup" element={<MfaSetupPage />} />
+                    <Route path="seguridad" element={<SecurityPage />} />
                     <Route path="propietario/:method" element={<PropertiesPage />} />
 
                     {/* Estructura del condominio */}

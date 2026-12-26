@@ -1,5 +1,15 @@
 // API Service - Centralized HTTP client for ResiManager API
 
+import {
+    isNativePlatform,
+    loadNativeSession,
+    getAccessToken,
+    getRefreshToken,
+    getMfaDeviceToken,
+    persistSessionTokens,
+    clearNativeRefreshToken
+} from './nativeSession';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 const API_VERSION = import.meta.env.VITE_API_VERSION || '/v1';
 const BASE_URL = `${API_BASE_URL}${API_VERSION}`;
@@ -10,51 +20,107 @@ const BASE_URL = `${API_BASE_URL}${API_VERSION}`;
  */
 let refreshPromise = null;
 
-const refreshSession = () => {
+const SESSION_EXPIRES_KEY = 'sessionExpiresAt';
+
+export const setSessionExpiry = (expiresInSeconds) => {
+    if (!expiresInSeconds) return;
+    localStorage.setItem(SESSION_EXPIRES_KEY, String(Date.now() + expiresInSeconds * 1000));
+};
+
+export const getSessionExpiresAt = () => {
+    const value = localStorage.getItem(SESSION_EXPIRES_KEY);
+    return value ? parseInt(value, 10) : null;
+};
+
+/**
+ * Renueva la sesión de forma silenciosa.
+ * Web: cookie HttpOnly `refresh`.
+ * Nativo: refresh token del almacenamiento seguro enviado en el body.
+ * Single-flight: varias peticiones concurrentes comparten una sola renovación.
+ */
+export const refreshSession = () => {
     if (!refreshPromise) {
-        refreshPromise = fetch(`${BASE_URL}/refresh`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include'
-        })
-            .then((response) => {
-                if (!response.ok) {
-                    throw new Error('No se pudo renovar la sesión');
+        refreshPromise = (async () => {
+            await loadNativeSession();
+            const native = isNativePlatform();
+            const refreshToken = native ? getRefreshToken() : null;
+            if (native && !refreshToken) {
+                throw new Error('No hay refresh token');
+            }
+            const response = await fetch(`${BASE_URL}/refresh`, native
+                ? {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Auth-Mode': 'bearer' },
+                    body: JSON.stringify({ refreshToken })
                 }
-                return response;
-            })
-            .finally(() => {
-                refreshPromise = null;
-            });
+                : {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include'
+                });
+            if (!response.ok) {
+                throw new Error('No se pudo renovar la sesión');
+            }
+            let data = null;
+            try {
+                data = await response.json();
+            } catch {
+                data = null;
+            }
+            if (data?.accessTokenExpiresIn) {
+                setSessionExpiry(data.accessTokenExpiresIn);
+            }
+            await persistSessionTokens(data);
+            window.dispatchEvent(new CustomEvent('resimanager:session-refreshed', { detail: data }));
+            return data;
+        })().finally(() => {
+            refreshPromise = null;
+        });
     }
     return refreshPromise;
 };
 
 /**
- * Limpia la sesión local y redirige a login cuando el refresh no es válido.
+ * Limpia la sesión local. La redirección a login la resuelve React Router
+ * (ProtectedRoute) al recibir el evento de sesión expirada.
  */
-const expireSession = () => {
-    ['usuario', 'contextosDisponibles', 'contextosAplanados', 'activeContext', 'activePerfilId', 'menu']
+export const expireSession = () => {
+    ['usuario', 'contextosDisponibles', 'contextosAplanados', 'activeContext', 'activePerfilId', 'menu', SESSION_EXPIRES_KEY]
         .forEach((key) => localStorage.removeItem(key));
 
+    clearNativeRefreshToken().catch(() => {});
+
     if (typeof window !== 'undefined') {
+        localStorage.setItem('sessionExpired', '1');
         window.dispatchEvent(new Event('resimanager:session-expired'));
-        if (window.location.pathname !== '/login') {
-            window.location.assign('/login');
-        }
     }
 };
 
 const shouldSkipRefresh = (url) =>
     url.includes('/refresh') || url.includes('/login') || url.includes('/logout');
 
+const AUTH_ENDPOINTS_WITHOUT_ACCESS = ['/login', '/refresh', '/logout'];
+
+const applyNativeAuth = (url, options = {}) => {
+    if (!isNativePlatform()) return options;
+    const headers = { ...(options.headers || {}), 'X-Auth-Mode': 'bearer' };
+    const skipAccess = AUTH_ENDPOINTS_WITHOUT_ACCESS.some((path) => url.includes(path));
+    const accessToken = getAccessToken();
+    const expiresAt = getSessionExpiresAt();
+    const accessTokenValid = accessToken && (!expiresAt || Date.now() < expiresAt);
+    if (!skipAccess && accessTokenValid) {
+        headers.Authorization = `Bearer ${accessToken}`;
+    }
+    return { ...options, headers, credentials: 'omit' };
+};
+
 /**
  * fetch con renovación silenciosa: ante un 401 por access token expirado,
  * renueva la sesión una sola vez y reintenta la petición original.
  */
 const apiFetch = async (url, options = {}) => {
-    const fetchOptions = { credentials: 'include', ...options };
-    let response = await fetch(url, fetchOptions);
+    await loadNativeSession();
+    let response = await fetch(url, applyNativeAuth(url, options));
 
     if (response.status === 401 && !shouldSkipRefresh(url)) {
         try {
@@ -63,7 +129,10 @@ const apiFetch = async (url, options = {}) => {
             expireSession();
             return response;
         }
-        response = await fetch(url, fetchOptions);
+        response = await fetch(url, applyNativeAuth(url, options));
+        if (response.status === 401) {
+            expireSession();
+        }
     }
 
     return response;
@@ -112,11 +181,17 @@ const handleResponse = async (response) => {
  * @returns {Promise} Login response with token and contexts
  */
 export const login = async (username, password) => {
+    await loadNativeSession();
     const encodedPassword = btoa(password); // Base64 encode
+    const extraHeaders = {};
+    if (isNativePlatform()) {
+        const deviceToken = getMfaDeviceToken();
+        if (deviceToken) extraHeaders['X-Mfa-Device-Token'] = deviceToken;
+    }
 
     const response = await apiFetch(`${BASE_URL}/login`, {
         method: 'POST',
-        headers: getHeaders(),
+        headers: getHeaders(extraHeaders),
         credentials: 'include', // Important: Include cookies in request
         body: JSON.stringify({
             username,
@@ -124,7 +199,10 @@ export const login = async (username, password) => {
         })
     });
 
-    return handleResponse(response);
+    const data = await handleResponse(response);
+    if (data?.accessTokenExpiresIn) setSessionExpiry(data.accessTokenExpiresIn);
+    await persistSessionTokens(data);
+    return data;
 };
 
 /**
@@ -136,18 +214,27 @@ export const login = async (username, password) => {
  * @returns {Promise} New token and context info
  */
 export const cambiarContexto = async (contextData) => {
+    await loadNativeSession();
+    const payload = {
+        tipo: contextData.tipo,
+        entidadId: contextData.entidadId,
+        perfilId: contextData.perfilId
+    };
+    if (isNativePlatform() && getRefreshToken()) {
+        payload.refreshToken = getRefreshToken();
+    }
+
     const response = await apiFetch(`${BASE_URL}/contexto/cambiar`, {
         method: 'POST',
         headers: getHeaders(),
         credentials: 'include', // Important: Include cookies in request
-        body: JSON.stringify({
-            tipo: contextData.tipo,
-            entidadId: contextData.entidadId,
-            perfilId: contextData.perfilId
-        })
+        body: JSON.stringify(payload)
     });
 
-    return handleResponse(response);
+    const data = await handleResponse(response);
+    if (data?.accessTokenExpiresIn) setSessionExpiry(data.accessTokenExpiresIn);
+    await persistSessionTokens(data);
+    return data;
 };
 
 /**
@@ -193,21 +280,29 @@ export const getAllMenus = async () => {
  * @returns {Promise} Server response
  */
 export const logout = async () => {
+    await loadNativeSession();
     try {
+        const payload = isNativePlatform() && getRefreshToken()
+            ? JSON.stringify({ refreshToken: getRefreshToken() })
+            : undefined;
         await apiFetch(`${BASE_URL}/logout`, {
             method: 'POST',
             headers: getHeaders(),
-            credentials: 'include'
+            credentials: 'include',
+            ...(payload ? { body: payload } : {})
         });
     } catch (e) {
         console.warn('Logout API call failed (may be offline):', e.message);
     }
+    await clearNativeRefreshToken();
     localStorage.removeItem('usuario');
     localStorage.removeItem('contextosDisponibles');
     localStorage.removeItem('contextosAplanados');
     localStorage.removeItem('activeContext');
     localStorage.removeItem('activePerfilId');
     localStorage.removeItem('menu');
+    localStorage.removeItem(SESSION_EXPIRES_KEY);
+    localStorage.removeItem('sessionExpired');
 };
 
 /**
@@ -223,6 +318,11 @@ export const isAuthenticated = () => {
     console.warn('api.isAuthenticated() is deprecated. Use useAuth().isAuthenticated() instead.');
     return false; // Always return false since we can't check HttpOnly cookies from JS
 };
+
+/**
+ * Indica si la ejecucion es la app nativa (Capacitor) con sesion Bearer.
+ */
+export const isNativeAuth = () => isNativePlatform();
 
 /**
  * Get current user from localStorage
@@ -1205,7 +1305,93 @@ export const resetPassword = async (token, password) => {
     return handleResponse(response);
 };
 
+// ==================== MFA ====================
+
+export const verifyMfa = async (payload) => {
+    const response = await apiFetch(`${BASE_URL}/auth/mfa/verify`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include', body: JSON.stringify(payload)
+    });
+    const data = await handleResponse(response);
+    await persistSessionTokens(data);
+    return data;
+};
+
+export const mfaStatus = async () => {
+    const response = await apiFetch(`${BASE_URL}/auth/mfa/status`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const mfaSetup = async (enrollmentToken) => {
+    const response = await apiFetch(`${BASE_URL}/auth/mfa/setup`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include',
+        body: JSON.stringify(enrollmentToken ? { enrollmentToken } : {})
+    });
+    return handleResponse(response);
+};
+
+export const mfaEnable = async (payload) => {
+    const response = await apiFetch(`${BASE_URL}/auth/mfa/enable`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include', body: JSON.stringify(payload)
+    });
+    const data = await handleResponse(response);
+    await persistSessionTokens(data?.sesion);
+    return data;
+};
+
+export const mfaDisable = async (payload) => {
+    const response = await apiFetch(`${BASE_URL}/auth/mfa/disable`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include', body: JSON.stringify(payload)
+    });
+    return handleResponse(response);
+};
+
+export const mfaRecoveryCodes = async (payload) => {
+    const response = await apiFetch(`${BASE_URL}/auth/mfa/recovery-codes`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include', body: JSON.stringify(payload)
+    });
+    return handleResponse(response);
+};
+
+export const mfaDevices = async () => {
+    const response = await apiFetch(`${BASE_URL}/auth/mfa/devices`, {
+        method: 'GET', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const mfaRevokeDevice = async (id) => {
+    const response = await apiFetch(`${BASE_URL}/auth/mfa/devices/${id}`, {
+        method: 'DELETE', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
+export const mfaReset = async (personaId) => {
+    const response = await apiFetch(`${BASE_URL}/auth/mfa/reset/${personaId}`, {
+        method: 'POST', headers: getHeaders(), credentials: 'include'
+    });
+    return handleResponse(response);
+};
+
 export default {
+    // Session
+    isNativeAuth,
+    refreshSession,
+    expireSession,
+    setSessionExpiry,
+    getSessionExpiresAt,
+    // MFA
+    verifyMfa,
+    mfaStatus,
+    mfaSetup,
+    mfaEnable,
+    mfaDisable,
+    mfaRecoveryCodes,
+    mfaDevices,
+    mfaRevokeDevice,
+    mfaReset,
     login,
     cambiarContexto,
     getMenuByPerfil,
