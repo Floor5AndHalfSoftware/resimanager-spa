@@ -163,7 +163,7 @@ En emulador Android, para backend local usar `VITE_API_BASE_URL=http://10.0.2.2:
 ## Despliegue
 
 - **Railway:** servicio `ResiManagerSPA`, dominio `https://resimanager-spa.proyectosofia.org`. Build `npm run build` y arranque con `npm start` (`vite preview --host 0.0.0.0 --port ${PORT:-4173}`). Variables del servicio: `VITE_API_BASE_URL=https://resimanager-api.proyectosofia.org`, `VITE_API_VERSION=/v1`. Deploy con `railway up` desde este repo. Detalle en `../docs/infraestructura.md`.
-- **GitHub Actions móvil:** `.github/workflows/build.yml` (independiente de Railway): Android APK (release firmado o debug) e iOS archive/IPA; secrets Android/iOS y release draft en tags `v*`. Detalle en `../docs/infraestructura.md`.
+- **GitHub Actions móvil:** `.github/workflows/build.yml` (independiente de Railway): Android APK (release firmado o debug) e iOS archive/IPA; secrets Android/iOS y release draft en tags `v*`. Versión base `1.0.0` en `package.json`; tag `vX.Y.Z` → `X.Y.Z`; resto → `1.0.<run_number>`. Artefactos `Resimanager-<version>.apk` / `-debug.apk` / `.ipa`. Detalle en `../docs/infraestructura.md`.
 - **Vercel (heredado):** `vercel.json` define el rewrite SPA (`/(.*) → /index.html`) y headers MIME para `/assets/*.js|css`; no se usa en Railway.
 
 ## Estado y pendientes

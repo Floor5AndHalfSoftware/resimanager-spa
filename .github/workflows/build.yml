@@ -59,11 +59,12 @@ jobs:
       - name: Resolve version
         id: version
         run: |
+          BASE_VERSION=$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")
           REF="${{ github.ref }}"
           if [[ "$REF" == refs/tags/v* ]]; then
             echo "name=${REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
           else
-            echo "name=0.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            echo "name=${BASE_VERSION%.*}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
           fi
           echo "code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
@@ -107,21 +108,33 @@ jobs:
           ANDROID_VERSION_NAME: ${{ steps.version.outputs.name }}
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Rename Release APK
+        if: steps.check-keystore.outputs.available == 'true' && github.event_name != 'pull_request'
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk-release"
+          cp android/app/build/outputs/apk/release/*.apk "$RUNNER_TEMP/apk-release/Resimanager-${{ steps.version.outputs.name }}.apk"
+
       - name: Upload Release APK
         if: steps.check-keystore.outputs.available == 'true' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: resimanager-android-release
-          path: android/app/build/outputs/apk/release/*.apk
+          path: ${{ runner.temp }}/apk-release/Resimanager-${{ steps.version.outputs.name }}.apk
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Rename Debug APK
+        if: steps.check-keystore.outputs.available != 'true' || github.event_name == 'pull_request'
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk-debug"
+          cp android/app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/apk-debug/Resimanager-${{ steps.version.outputs.name }}-debug.apk"
 
       - name: Upload Debug APK
         if: steps.check-keystore.outputs.available != 'true' || github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: resimanager-android-debug
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: ${{ runner.temp }}/apk-debug/Resimanager-${{ steps.version.outputs.name }}-debug.apk
           if-no-files-found: warn
           retention-days: 14
 
@@ -157,11 +170,12 @@ jobs:
       - name: Resolve version
         id: version
         run: |
+          BASE_VERSION=$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")
           REF="${{ github.ref }}"
           if [[ "$REF" == refs/tags/v* ]]; then
             echo "name=${REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
           else
-            echo "name=0.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            echo "name=${BASE_VERSION%.*}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
           fi
           echo "code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
@@ -267,13 +281,15 @@ jobs:
             -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist \
             -exportPath $RUNNER_TEMP/ipa \
             -allowProvisioningUpdates
+          IPA=$(find "$RUNNER_TEMP/ipa" -maxdepth 1 -name '*.ipa' | head -1)
+          cp "$IPA" "$RUNNER_TEMP/ipa/Resimanager-${{ steps.version.outputs.name }}.ipa"
 
       - name: Upload IPA
         if: steps.check-signing.outputs.available == 'true' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: resimanager-ios-release
-          path: ${{ runner.temp }}/ipa/*.ipa
+          path: ${{ runner.temp }}/ipa/Resimanager-${{ steps.version.outputs.name }}.ipa
           if-no-files-found: warn
           retention-days: 30
 
